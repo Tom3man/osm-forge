@@ -1,83 +1,32 @@
-# Download
+# Download and import
 
-OSMForge downloads PBF extracts from [Geofabrik](https://download.geofabrik.de).
-Region paths mirror the Geofabrik URL structure.
-
-## CLI
-
-The `osmforge-download` command is installed automatically with the package.
+The Compose stack downloads the UK extract from Geofabrik during first startup
+and stores it in the `osm_data` Docker volume. It then imports the extract
+with `osm2pgsql` and builds the classified tables in PostGIS before starting
+the API.
 
 ```bash
-# Single region
-osmforge-download europe/united-kingdom/england/isle-of-wight
-
-# Multiple regions in one call
-osmforge-download \
-    europe/united-kingdom/england/greater-london \
-    europe/united-kingdom/england/west-midlands
-
-# Force re-download (overwrite existing file)
-osmforge-download --force europe/united-kingdom/england/isle-of-wight
+docker compose up --build -d
 ```
 
-Files are saved to the OS user-data directory by default:
-
-| OS | Default path |
-|---|---|
-| Linux | `~/.local/share/osmforge/` |
-| macOS | `~/Library/Application Support/osmforge/` |
-| Windows | `%LOCALAPPDATA%\osmforge\` |
-
-Override the destination with an environment variable:
+The downloaded extract and database are retained when the stack is stopped:
 
 ```bash
-export OSMFORGE_DATA_DIR=/data/osm
-osmforge-download europe/united-kingdom/england/isle-of-wight
+docker compose down
 ```
 
----
+To delete both volumes and trigger a fresh download and import next time:
 
-## Example region paths
-
-```
-europe/united-kingdom/england/isle-of-wight
-europe/united-kingdom/england/greater-london
-europe/united-kingdom/england/west-midlands
-europe/united-kingdom/scotland
-europe/germany/berlin
-north-america/us/california
+```bash
+docker compose down --volumes
 ```
 
-Full index: <https://download.geofabrik.de/>
-
----
-
-## Python API
-
-You can also call the download functions directly from Python:
+The downloader can also be called from Python. It skips an existing extract
+unless `force=True`:
 
 ```python
-from osmforge.download import download, get_data_dir
+from osmforge.download import download
 
-# Show where files will be saved
-print(get_data_dir())
-# /home/user/.local/share/osmforge
-
-# Download a region (skips if already present)
-path = download("europe/united-kingdom/england/isle-of-wight")
-print(path)
-# /home/user/.local/share/osmforge/isle-of-wight-latest.osm.pbf
-
-# Force re-download
-path = download("europe/united-kingdom/england/isle-of-wight", force=True)
+pbf_path = download()
+print(pbf_path)
 ```
-
----
-
-## API Reference
-
-::: osmforge.download
-    options:
-      members:
-        - get_data_dir
-        - download

@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgis/postgis:17-3.6-alpine
+    environment:
+      POSTGRES_DB: osm
+      POSTGRES_USER: osm
+      POSTGRES_PASSWORD: osm
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - osm_pgdata:/var/lib/postgresql/data
+      - ./osmforge/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U osm -d osm"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  setup:
+    image: osmforge:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "osmforge.ingest"]
+    environment:
+      OSMFORGE_DATA_DIR: /data
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: osm
+      PGUSER: osm
+      PGPASSWORD: osm
+    volumes:
+      - osm_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: osmforge:local
+    command: ["uvicorn", "osmforge.fastapi.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://osm:osm@db:5432/osm
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  osm_data:
+  osm_pgdata:
