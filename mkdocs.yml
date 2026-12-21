@@ -14,9 +14,8 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - API Overview: api.md
-  - Changelog: changelog.md
+  - Download and Import: api/download.md
+  - Python Client: api/client.md
 
 markdown_extensions:
   - admonition
