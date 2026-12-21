@@ -12,7 +12,7 @@ from osmforge import OSMClient
 client = OSMClient()
 
 # Custom host / port
-client = OSMClient(base_url="http://192.168.1.10:8000")
+client = OSMClient(base_url="http://my-server:8000")
 ```
 
 ---

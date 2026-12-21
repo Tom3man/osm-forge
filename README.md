@@ -15,7 +15,6 @@ to the same data.
 - [Architecture](#architecture)
 - [Prerequisites](#prerequisites)
 - [Quick start](#quick-start)
-- [Adding regions](#adding-regions)
 - [Makefile reference](#makefile-reference)
 - [API reference](#api-reference)
 - [Python client](#python-client)
@@ -26,23 +25,13 @@ to the same data.
 ## Architecture
 
 ```
-Geofabrik  ──download──▶  *.osm.pbf
-                               │
-                          osm2pgsql (Lua flex)
-                               │
-                        osm schema (raw)
-                    osm_points / osm_lines / osm_polygons
-                               │
-                          make layers  (SQL)
-                               │
-                         app schema (classified)
-              osm_buildings / osm_roads / osm_water /
-              osm_vegetation / osm_landuse /
-              osm_structures / osm_terrain
-                               │
-                          FastAPI  :8000
-                               │
-                        osmforge.client
+Geofabrik → setup job (download → osm2pgsql → SQL layers)
+                       │
+               PostGIS :5432
+                       │
+                 FastAPI :8000
+                       │
+                 osmforge.client
 ```
 
 The `osm` schema holds raw data exactly as loaded by osm2pgsql.
@@ -52,83 +41,42 @@ The `app` schema holds pre-classified, indexed tables ready for querying.
 
 ## Prerequisites
 
-| Tool | Version | Notes |
-|---|---|---|
-| Docker + Compose v2 | latest | `docker compose version` |
-| osm2pgsql | ≥ 1.9 | `osm2pgsql --version` |
-| Python | ≥ 3.12 | |
-| Poetry | ≥ 1.8 | `pip install poetry` |
-
-Install Python dependencies:
-
-```bash
-poetry install
-```
+Docker Compose v2 is the only prerequisite. The application image includes
+`osm2pgsql` and the Python dependencies.
 
 ---
 
 ## Quick start
 
-### 1 — Start the database
+### Start the complete stack
 
 ```bash
-make up
+docker compose up --build -d
 ```
 
-This starts a PostGIS 17 container on `localhost:5432` and the FastAPI container
-on `localhost:8000`. On first run Docker will pull the images.
+On first startup Compose downloads the UK PBF extract from Geofabrik, imports
+it into PostGIS, builds the classified query layers, and then starts FastAPI.
+The first import can take a while. The database and downloaded extract are
+preserved in Docker volumes when the stack is stopped.
 
-### 2 — Download an OSM extract
-
-Extracts come from [Geofabrik](https://download.geofabrik.de). Pass the full
-path from the Geofabrik URL:
-
-```bash
-make download REGION=europe/united-kingdom/england/isle-of-wight
-```
-
-The file lands in `osmforge/data/` and is skipped on subsequent runs unless you
-pass `FORCE=--force`.
-
-### 3 — Ingest + build layers
-
-```bash
-make ingest    # load every *.osm.pbf in osmforge/data/ into osm.*
-make layers    # build classified app.* tables
-```
-
-Or in one step:
-
-```bash
-make rebuild
-```
-
-### 4 — Query the API
+### Query the API
 
 ```bash
 curl "http://localhost:8000/propagation/bbox?min_lon=-1.35&min_lat=50.65&max_lon=-1.1&max_lat=50.78"
 ```
 
----
-
-## Adding regions
-
-Download as many regions as you like before ingesting — `make ingest` loads
-everything in `osmforge/data/` in a single pass.
+Stop the API and database containers with:
 
 ```bash
-# individual counties
-make download REGION=europe/united-kingdom/england/west-midlands
-make download REGION=europe/united-kingdom/england/staffordshire
-make download REGION=europe/united-kingdom/england/warwickshire
-
-# then ingest them all together
-make rebuild
+docker compose down
 ```
 
-To see what Geofabrik has available, browse:
-- England: https://download.geofabrik.de/europe/united-kingdom/england.html
-- Full index: https://download.geofabrik.de
+Remove the database and extract volumes as well (this deletes the downloaded
+data and imported database):
+
+```bash
+docker compose down --volumes
+```
 
 ---
 
@@ -136,15 +84,12 @@ To see what Geofabrik has available, browse:
 
 | Command | Description |
 |---|---|
-| `make up` | Start PostGIS + API containers |
-| `make down` | Stop containers (data volume preserved) |
-| `make download REGION=<path>` | Download a PBF from Geofabrik |
-| `make ingest` | Load all PBFs in `osmforge/data/` via osm2pgsql |
-| `make layers` | Build `app.*` tables from raw `osm.*` data |
-| `make rebuild` | `ingest` + `layers` in one step |
-| `make rebuild-api` | Rebuild the API Docker image after code changes |
-| `make clean` | Destroy containers **and** data volume (full reset) |
-| `make interface` | Open a psql shell to the database |
+| `make up` | Build and start the complete stack |
+| `make down` | Stop containers (data volumes preserved) |
+| `make logs` | Follow logs from the stack |
+| `make rebuild` | Re-run setup and rebuild classified layers |
+| `make rebuild-api` | Rebuild and restart the API |
+| `make clean` | Stop containers and delete data volumes |
 | `make help` | List all targets |
 
 ---

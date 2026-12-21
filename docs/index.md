@@ -34,33 +34,18 @@ Geofabrik  ──download──▶  *.osm.pbf
 
 ## Quick start
 
-### 1 — Download a region
+Docker Compose downloads the UK PBF extract, imports it into PostGIS, builds
+the query layers, and starts the API:
 
 ```bash
-osmforge-download europe/united-kingdom/england/isle-of-wight
+docker compose up --build -d
 ```
 
-Or download multiple regions in one call:
+Check the API at `http://localhost:8000/health` and open its interactive
+documentation at `http://localhost:8000/docs`. Stop the containers with
+`docker compose down`; the downloaded extract and database remain in volumes.
 
-```bash
-osmforge-download \
-    europe/united-kingdom/england/west-midlands \
-    europe/united-kingdom/england/staffordshire
-```
-
-Re-download (overwrite existing file):
-
-```bash
-osmforge-download --force europe/united-kingdom/england/isle-of-wight
-```
-
-### 2 — Start the stack
-
-```bash
-make up
-```
-
-### 3 — Query with the Python client
+### Query with the Python client
 
 ```python
 from osmforge import OSMClient

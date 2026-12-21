@@ -154,6 +154,8 @@ def _execute_propagation(unions: List[str], params: Dict[str, Any], limit: Optio
 
 @app.get("/health")
 def health() -> dict:
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 

@@ -1,5 +1,4 @@
--- Run this AFTER osm2pgsql has loaded data into the osm schema.
--- e.g.  make ingest && make layers
+-- Run after the ingest job has loaded data into the osm schema.
 
 DROP TABLE IF EXISTS app.osm_buildings;
 
