@@ -1,6 +1,6 @@
 [project]
 name = "osmforge"
-version = "1.2.0"
+version = "2.0.0"
 description = "Self-hosted OpenStreetMap stack and Python client for spatial analysis"
 authors = [
     { name = "Tom", email = "tomrfreeman3@gmail.com" }
