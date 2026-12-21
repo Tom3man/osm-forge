@@ -2,7 +2,7 @@
 
 A self-hosted OpenStreetMap stack that downloads regional OSM extracts, ingests
 them into a local PostGIS database, and serves a GeoJSON API optimised for
-spatial analysis — particularly **radio-frequency propagation modelling**.
+spatial analysis.
 
 Public OSM APIs (Overpass, Nominatim) have strict rate limits and aren't suited
 to bulk or repeated spatial queries. OSMForge gives you unlimited local access
