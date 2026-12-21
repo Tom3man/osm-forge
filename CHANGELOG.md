@@ -4,11 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
-## [1.2.0] - 2026-12-21
+## [2.0.0] - 2026-12-21
+
+### Added
+
+- Added a Docker Compose setup pipeline that downloads the UK PBF extract, imports it into PostGIS with osm2pgsql, builds classified layers, and starts the FastAPI service.
+- Added persistent Docker volumes for the downloaded extract and database.
+
+### Fixed
+
+- Added Uvicorn to the runtime dependencies so the API container can start.
+- Made the API health endpoint verify its database connection.
+- Made setup skip an existing raw import and rebuild the classified layers on subsequent runs.
 
 ### Changed
 
-- Swapped out poetry for uv
-- Added dependabot in github actions
-- Loosened the criteria for pandas
-- Raised the criteria for python version (>=3.11)
+- Updated Makefile targets and quick-start documentation for the Compose-based workflow.
+- Updated MkDocs navigation to reference the available documentation pages.
+- Replaced the sample private-network IP in the client documentation with a hostname.
