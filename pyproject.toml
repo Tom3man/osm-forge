@@ -41,7 +41,7 @@ Issues = "https://github.com/Tom3man/osm-forge/issues"
 
 [dependency-groups]
 dev = [
-    "ipykernel>=6.28.0,<7.0.0",
+    "ipykernel>=6.28.0,<8.0.0",
     "pytest>=7.4.0,<8.0.0",
     "pytest-cov>=6.0.0,<7.0.0",
     "ruff>=0.9.7,<0.10.0",
