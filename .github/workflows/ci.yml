@@ -8,28 +8,31 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
-        with:
-          version: latest
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry install --with dev --with docs
+        run: uv sync --locked --all-groups
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      - name: Type check
+        run: uv run --no-sync mypy
 
       - name: Run tests
-        run: poetry run pytest
+        run: uv run --no-sync pytest
 
       - name: Build docs
-        run: poetry run mkdocs build --strict
+        run: uv run --no-sync mkdocs build --strict
 
       - name: Build distributions
-        run: poetry build
+        run: uv build

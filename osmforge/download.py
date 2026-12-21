@@ -76,8 +76,7 @@ def download(region_path: str, force: bool = False) -> Path:
                         pct = downloaded / total * 100
                         mb = downloaded / 1_048_576
                         print(
-                            f"\r    {mb:6.1f} / {total/1_048_576:.1f} MB"
-                            f"  ({pct:.0f}%)",
+                            f"\r    {mb:6.1f} / {total / 1_048_576:.1f} MB  ({pct:.0f}%)",
                             end="",
                             flush=True,
                         )

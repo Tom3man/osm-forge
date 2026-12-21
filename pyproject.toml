@@ -1,84 +1,76 @@
-[tool.poetry]
+[project]
 name = "osmforge"
-version = "1.1.2"
+version = "1.2.0"
 description = "Self-hosted OpenStreetMap stack and Python client for spatial analysis"
-authors = ["Tom Freeman <tomrfreeman3@gmail.com>"]
+authors = [
+    { name = "Tom", email = "tomrfreeman3@gmail.com" }
+]
 readme = "README.md"
 license = "MIT"
-homepage = "https://github.com/Tom3man/osm-forge"
-repository = "https://github.com/Tom3man/osm-forge"
-documentation = "https://tom3man.github.io/osm-forge/"
-keywords = ["osm", "openstreetmap", "gis", "geospatial", "postgis", "propagation"]
+requires-python = ">=3.11"
+
+keywords = ["osm", "database", "etl", "data-ingestion", "geospatial"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "Intended Audience :: Science/Research",
-    "Topic :: Scientific/Engineering :: GIS",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Topic :: Database",
 ]
 
-# Only ship the client-side modules; the server stack lives in the repo only.
-packages = [{include = "osmforge"}]
-exclude = [
-    "osmforge/db",
-    "osmforge/fastapi",
-    "osmforge/osm2pgsql",
-    "osmforge/data",
+dependencies = [
+    "fastapi>=0.168.3",
+    "geopandas>=1.2.1",
+    "pandas>=3.0.0,<4.0.0",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
+    "shapley>=1.0.2",
+    "sqlalchemy>=2.1.10",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Tom3man/osm-forge"
+Repository = "https://github.com/Tom3man/osm-forge"
+Documentation = "https://tom3man.github.io/osm-forge/"
+Issues = "https://github.com/Tom3man/osm-forge/issues"
 
-[tool.poetry.dependencies]
-# Runtime — installed when users `pip install osmforge`
-python     = "^3.12"
-requests   = "^2.32.5"
-geopandas  = "^1.1.1"
-shapely    = "^2.1.2"
-platformdirs = "^4.0"
+[dependency-groups]
+dev = [
+    "ipykernel>=6.28.0,<7.0.0",
+    "pytest>=7.4.0,<8.0.0",
+    "pytest-cov>=6.0.0,<7.0.0",
+    "ruff>=0.9.7,<0.10.0",
+    "mypy>=1.15.0,<2.0.0",
+]
 
-
-[tool.poetry.group.dev.dependencies]
-# Server stack + notebook tooling — not published to PyPI
-fastapi    = "^0.121.0"
-uvicorn    = "^0.38.0"
-psycopg    = {extras = ["binary"], version = "^3.0"}
-click      = "^8.3.0"
-ipykernel  = "^7.2.0"
-matplotlib = "^3.10.8"
-# Quality tooling
-ruff       = "^0.9"
-mypy       = "^1.11"
-pytest     = "^8.0"
-
-
-[tool.poetry.group.docs.dependencies]
-mkdocs             = "^1.6"
-mkdocs-material    = "^9.5"
-mkdocstrings       = {extras = ["python"], version = "^0.27"}
-
-
-[tool.poetry.scripts]
-osmforge-download = "osmforge.download:main"
-
+docs = [
+    "mkdocs>=1.6.1,<2.0.0",
+    "mkdocs-material>=9.6.20,<10.0.0",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.9.0,<0.10.0"]
+build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "osmforge"
+module-root = ""
+
+[tool.pytest.ini_options]
+addopts = "-q --cov=osmforge --cov-report=term-missing"
+testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 100
-target-version = "py312"
+line-length = 120
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
-ignore = ["E501"]
+ignore = ["E402"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.11"
+warn_unused_configs = true
 ignore_missing_imports = true
-strict = false
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+files = ["osmforge"]

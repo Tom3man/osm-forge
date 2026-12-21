@@ -12,14 +12,20 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 engine = create_engine(DATABASE_URL, future=True)
 
 ALL_LAYERS = {
-    "buildings", "roads", "water",
-    "vegetation", "landuse", "structures", "terrain",
+    "buildings",
+    "roads",
+    "water",
+    "vegetation",
+    "landuse",
+    "structures",
+    "terrain",
 }
 
 
 # ---------------------------------------------------------------------------
 # Shared query builder
 # ---------------------------------------------------------------------------
+
 
 def _build_unions(geom_expr: str, requested: set) -> List[str]:
     """Return a list of UNION ALL fragments, each filtering by geom_expr."""
@@ -145,6 +151,7 @@ def _execute_propagation(unions: List[str], params: Dict[str, Any], limit: Optio
 # Endpoints
 # ---------------------------------------------------------------------------
 
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
@@ -198,11 +205,16 @@ def features_bbox(
     """)
 
     with engine.connect() as conn:
-        return conn.execute(sql, {
-            "min_lon": min_lon, "min_lat": min_lat,
-            "max_lon": max_lon, "max_lat": max_lat,
-            "limit": limit,
-        }).scalar_one()
+        return conn.execute(
+            sql,
+            {
+                "min_lon": min_lon,
+                "min_lat": min_lat,
+                "max_lon": max_lon,
+                "max_lat": max_lat,
+                "limit": limit,
+            },
+        ).scalar_one()
 
 
 @app.get("/propagation/bbox")
